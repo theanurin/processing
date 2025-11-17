@@ -1,0 +1,22 @@
+{
+	"Servers": {
+		"1": {
+			"Name": "Docker (user: postgres, no password)",
+			"Group": "Servers",
+			"Port": 5432,
+			"Username": "postgres",
+			"Host": "postgres",
+			"MaintenanceDB": "postgres",
+			"SSLMode": "disable"
+		},
+		"2": {
+			"Name": "Docker (user: processing-local-owner, no password)",
+			"Group": "Servers",
+			"Port": 5432,
+			"Username": "processing-local-owner",
+			"Host": "postgres",
+			"MaintenanceDB": "processing-local",
+			"SSLMode": "disable"
+		}
+	}
+}

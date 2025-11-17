@@ -1,0 +1,57 @@
+version: '3.9'
+
+networks:
+  default:
+    name: 'theanurin-processing-dev-tier'
+
+services:
+  pgadmin:
+    image: theanurin/pgadmin4:9.8-0
+    volumes:
+      - ./etc/pgadmin/servers.json:/pgadmin4/servers.json
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - default
+    ports:
+      - "127.0.0.1:54711:80/tcp"
+    environment:
+      - 'PGADMIN_CONFIG_CONSOLE_LOG_LEVEL=50'
+      - 'PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False'
+      - 'PGADMIN_CONFIG_SERVER_MODE=False'
+      - 'PGADMIN_BG_COLOR=#C0C0C0'
+      - 'PGADMIN_DEFAULT_EMAIL=dev@anurin.name'
+      - 'PGADMIN_DEFAULT_PASSWORD=devel'
+
+
+  postgres:
+    image: theanurin/devel.postgres-15:15.7-1
+    volumes:
+      - ./etc/postgres-dbsetup/11-prisma-shadow-users.sql:/dbseed/11-prisma-shadow-users.sql
+      - ./etc/postgres-dbsetup/11-processing-local-users.sql:/dbseed/11-processing-local-users.sql
+      - ./etc/postgres-dbsetup/12-prisma-shadow-db.sql:/dbseed/12-prisma-shadow-db.sql
+      - ./etc/postgres-dbsetup/12-processing-local-db.sql:/dbseed/12-processing-local-db.sql
+    ports:
+      - '127.0.0.1:54701:5432/tcp'
+    networks:
+      - default
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '127.0.0.1:54702:6379/tcp'
+    networks:
+      - default
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    depends_on:
+      - redis
+    networks:
+      - default
+    ports:
+      - '127.0.0.1:54712:8081/tcp'
+    environment:
+      - 'REDIS_HOSTS=0:redis:6379:0:devel'
+      - 'REDIS_COMMANDER_BG_COLOR=#7F7F7F'
