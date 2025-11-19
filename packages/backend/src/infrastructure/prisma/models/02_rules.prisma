@@ -1,0 +1,20 @@
+model CommissionRule {
+  id        Int      @default(autoincrement())
+  body      Json
+  createdAt DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+
+  instrumentCommissions InstrumentCommission[] @relation("InstrumentCommission_CommissionRule")
+
+  @@id([id], map: "pk__commission_rule")
+  @@map("commission_rule")
+}
+
+model LimitRule {
+  id               Int               @default(autoincrement())
+  body             Json
+  createdAt        DateTime          @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+  instrumentLimits InstrumentLimit[] @relation("InstrumentLimit_LimitRule")
+
+  @@id([id], map: "pk__limit")
+  @@map("limit")
+}

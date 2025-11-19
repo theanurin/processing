@@ -1,0 +1,11 @@
+model Settlement {
+  id         BigInt   @default(autoincrement())
+  merchantId BigInt   @map("merchant_id")
+  createdAt  DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+
+  merchant Merchant @relation("Settlement_Merchant", fields: [merchantId], references: [id], map: "fk__settlement__merchant")
+
+  @@id([id], map: "pk__settlement")
+  @@index([merchantId], map: "ix__settlement__merchant_id")
+  @@map("settlement")
+}

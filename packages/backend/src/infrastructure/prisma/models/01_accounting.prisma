@@ -1,0 +1,42 @@
+model Account {
+  id           BigInt   @default(autoincrement())
+  domainId     String   @map("domain_id") @db.Char(14)
+  name         String   @db.VarChar(1024)
+  description  String?  @db.VarChar(4096)
+  income       Decimal  @default(0) @db.Decimal(28, 18)
+  outcome      Decimal  @default(0) @db.Decimal(28, 18)
+  balance      Decimal  @default(0) @db.Decimal(28, 18)
+  transactions Int      @default(0)
+  createdAt    DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+  updatedAt    DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_updated_at") @db.Timestamp(6)
+
+  incomeTransactions  Transaction[] @relation("Transaction_Account_destination")
+  outcomeTransactions Transaction[] @relation("Transaction_Account_source")
+
+  @@id([id], map: "pk__account")
+  @@unique([name], map: "uq__account__name")
+  @@unique([domainId], map: "uq__account__domain_id")
+  @@map("account")
+}
+
+model Transaction {
+  id                 BigInt   @default(autoincrement())
+  domainId           String   @map("domain_id") @db.Char(14)
+  name               String   @db.VarChar(256)
+  sourceAssetId      BigInt   @map("source_asset_id")
+  amount             Decimal  @db.Decimal(28, 18)
+  destinationAssetId BigInt   @map("destination_asset_id")
+  description        String?  @db.VarChar(4096)
+  createdAt          DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+
+  destinationAsset Account @relation("Transaction_Account_destination", fields: [destinationAssetId], references: [id], map: "fk__transaction__account__destination")
+  sourceAsset      Account @relation("Transaction_Account_source", fields: [sourceAssetId], references: [id], map: "fk__transaction__account__source")
+
+  @@id([id], map: "pk__transaction")
+  @@unique([id, destinationAssetId], map: "uq__transaction__id_destination")
+  @@unique([id, sourceAssetId], map: "uq__transaction__id_source")
+  @@unique([name, destinationAssetId], map: "uq__transaction__name_destination")
+  @@unique([name, sourceAssetId], map: "uq__transaction__name_source")
+  @@unique([domainId], map: "uq__transaction__domain_id")
+  @@map("transaction")
+}

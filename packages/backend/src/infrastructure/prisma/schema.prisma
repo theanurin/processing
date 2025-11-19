@@ -1,0 +1,16 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../../../src.generated/prisma-client"
+  previewFeatures = ["postgresqlExtensions", "strictUndefinedChecks", "views"]
+}
+
+datasource db {
+  provider          = "postgresql"
+  extensions        = [uuidOssp(map: "uuid-ossp"), pgcrypto]
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("LOCAL_SUPERUSER_POSTGRES_URL")
+}
+
+//
+// See ./models/*
+//

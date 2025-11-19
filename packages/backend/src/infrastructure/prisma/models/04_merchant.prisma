@@ -1,0 +1,16 @@
+model Merchant {
+  id          BigInt   @default(autoincrement())
+  domainId    String   @map("domain_id") @db.Char(14)
+  enabled     Boolean
+  description String   @db.VarChar(4096)
+  createdAt   DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+  updatedAt   DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_updated_at") @db.Timestamp(6)
+
+  orders      Order[]      @relation("Order_Merchant")
+  settlements Settlement[] @relation("Settlement_Merchant")
+  instruments Instrument[] @relation("Instrument_Merchant")
+
+  @@id([id], map: "pk__merchant")
+  @@unique([domainId], map: "uq__merchant__domain_id")
+  @@map("merchant")
+}

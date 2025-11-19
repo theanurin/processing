@@ -1,0 +1,15 @@
+model Order {
+  id           BigInt   @default(autoincrement())
+  domainId     String   @map("domain_id") @db.Char(14)
+  merchantId   BigInt   @map("merchant_id")
+  instrumentId BigInt   @map("instrument_id")
+  amount       Decimal  @map("amount") @db.Decimal
+  createdAt    DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+
+  merchant   Merchant   @relation("Order_Merchant", fields: [merchantId], references: [id], map: "fk__order__merchant")
+  instrument Instrument @relation("Order_Instrument", fields: [instrumentId], references: [id], map: "fk__order__instrument")
+
+  @@id([id], map: "pk__order")
+  @@unique([domainId], map: "uq__order__domain_id")
+  @@map("order")
+}

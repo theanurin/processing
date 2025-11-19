@@ -1,0 +1,49 @@
+model Instrument {
+  id          BigInt   @default(autoincrement())
+  domainId    String   @map("domain_id") @db.Char(14)
+  merchantId  BigInt   @map("merchant_id")
+  description String   @db.VarChar(4096)
+  createdAt   DateTime @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+
+  instrumentCommissions InstrumentCommission[] @relation("InstrumentCommission_Instrument")
+  instrumentLimits      InstrumentLimit[]      @relation("InstrumentLimit_Instrument")
+  merchant              Merchant               @relation("Instrument_Merchant", fields: [merchantId], references: [id], map: "fk__instrument__merchant")
+  orders                Order[]                @relation("Order_Instrument")
+
+  @@id([id], map: "pk__instrument")
+  @@unique([domainId], map: "uq__instrument__domain_id")
+  @@unique([merchantId, description], map: "uq__instrument__description")
+  @@map("instrument")
+}
+
+model InstrumentCommission {
+  id               BigInt    @default(autoincrement())
+  instrumentId     BigInt    @map("instrument_id")
+  commissionRuleId Int       @map("commission_rule_id")
+  activatedAt      DateTime  @map("utc_activated_at") @db.Timestamp(6)
+  deactivatedAt    DateTime? @map("utc_deactivated_at") @db.Timestamp(6)
+  createdAt        DateTime  @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+
+  instrument Instrument     @relation("InstrumentCommission_Instrument", fields: [instrumentId], references: [id], map: "fk__instrument_commission__instrument")
+  commission CommissionRule @relation("InstrumentCommission_CommissionRule", fields: [commissionRuleId], references: [id], map: "fk__instrument_commission__commission_rule")
+
+  @@id([id], map: "pk__instrument_commission")
+  @@unique([instrumentId, commissionRuleId], map: "uq__instrument_commission__commission_per_instrument")
+  @@map("instrument_commission")
+}
+
+model InstrumentLimit {
+  id            BigInt    @default(autoincrement())
+  instrumentId  BigInt    @map("instrument_id")
+  limitRuleId   Int       @map("limit_rule_id")
+  activatedAt   DateTime  @map("utc_activated_at") @db.Timestamp(6)
+  deactivatedAt DateTime? @map("utc_deactivated_at") @db.Timestamp(6)
+  createdAt     DateTime  @default(dbgenerated("timezone('utc'::text, now())")) @map("utc_created_at") @db.Timestamp(6)
+
+  instrument Instrument @relation("InstrumentLimit_Instrument", fields: [instrumentId], references: [id], map: "fk__instrument_limit__instrument")
+  limit      LimitRule  @relation("InstrumentLimit_LimitRule", fields: [limitRuleId], references: [id], map: "fk__instrument_limit__limit_rule")
+
+  @@id([id], map: "pk__instrument_limit")
+  @@unique([instrumentId, limitRuleId], map: "uq__instrument_limit__limit_per_instrument")
+  @@map("instrument_limit")
+}
