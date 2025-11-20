@@ -1,0 +1,24 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "outDir": "./.dist",
+        "baseUrl": "./",
+        "rootDir": "src/",
+        "composite": true,
+        "declaration": true,
+        "paths": {
+            "#prisma-client": [
+                "./src.generated/prisma-client/index.d.ts"
+            ]
+        }
+    },
+    "include": [
+        "./src/**/*",
+        "./src.generated/**/*",
+    ],
+    "exclude": [
+        "./.dist",
+    ],
+    "references": [
+    ]
+}

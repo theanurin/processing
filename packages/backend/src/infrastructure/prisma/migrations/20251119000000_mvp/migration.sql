@@ -15,6 +15,21 @@ CREATE TABLE "account" (
     CONSTRAINT "pk__account" PRIMARY KEY ("id")
 );
 
+-- === Create trigger function to generate domain_id on INSERT ===
+CREATE FUNCTION "tr__account__compute_domain_id"()
+    RETURNS trigger  LANGUAGE plpgsql SECURITY DEFINER AS $BODY$
+BEGIN
+    NEW."domain_id" = 'acc' || "sp_short_id"("sp_obfuscate_id"(NEW."id"));
+    RETURN NEW;
+END$BODY$;
+
+-- === Attach trigger to automatically generate `domain_id` on INSERT ===
+CREATE TRIGGER "tr_domain_id"
+    BEFORE INSERT ON "account"
+    FOR EACH ROW
+    EXECUTE FUNCTION "tr__account__compute_domain_id"();
+
+
 -- CreateTable
 CREATE TABLE "transaction" (
     "id" BIGSERIAL NOT NULL,
@@ -28,6 +43,20 @@ CREATE TABLE "transaction" (
 
     CONSTRAINT "pk__transaction" PRIMARY KEY ("id")
 );
+
+-- === Create trigger function to generate domain_id on INSERT ===
+CREATE FUNCTION "tr__transaction__compute_domain_id"()
+    RETURNS trigger  LANGUAGE plpgsql SECURITY DEFINER AS $BODY$
+BEGIN
+    NEW."domain_id" = 'trn' || "sp_short_id"("sp_obfuscate_id"(NEW."id"));
+    RETURN NEW;
+END$BODY$;
+
+-- === Attach trigger to automatically generate `domain_id` on INSERT ===
+CREATE TRIGGER "tr_domain_id"
+    BEFORE INSERT ON "transaction"
+    FOR EACH ROW
+    EXECUTE FUNCTION "tr__transaction__compute_domain_id"();
 
 -- CreateTable
 CREATE TABLE "merchant" (
@@ -45,7 +74,7 @@ CREATE TABLE "merchant" (
 CREATE FUNCTION "tr__merchant__compute_domain_id"()
     RETURNS trigger  LANGUAGE plpgsql SECURITY DEFINER AS $BODY$
 BEGIN
-    NEW."domain_id" = 'mer' || "sp_domain_id"("sp_obfuscate_id"(NEW."id"));
+    NEW."domain_id" = 'mer' || "sp_short_id"("sp_obfuscate_id"(NEW."id"));
     RETURN NEW;
 END$BODY$;
 
@@ -70,7 +99,7 @@ CREATE TABLE "instrument" (
 CREATE FUNCTION "tr__instrument__compute_domain_id"()
     RETURNS trigger  LANGUAGE plpgsql SECURITY DEFINER AS $BODY$
 BEGIN
-    NEW."domain_id" = 'ins' || "sp_domain_id"("sp_obfuscate_id"(NEW."id"));
+    NEW."domain_id" = 'ins' || "sp_short_id"("sp_obfuscate_id"(NEW."id"));
     RETURN NEW;
 END$BODY$;
 
@@ -84,11 +113,26 @@ CREATE TRIGGER "tr_domain_id"
 -- CreateTable
 CREATE TABLE "settlement" (
     "id" BIGSERIAL NOT NULL,
+    "domain_id" CHAR(14) NOT NULL,
     "merchant_id" BIGINT NOT NULL,
     "utc_created_at" TIMESTAMP(6) NOT NULL DEFAULT timezone('utc'::text, now()),
 
     CONSTRAINT "pk__settlement" PRIMARY KEY ("id")
 );
+
+-- === Create trigger function to generate domain_id on INSERT ===
+CREATE FUNCTION "tr__settlement__compute_domain_id"()
+    RETURNS trigger  LANGUAGE plpgsql SECURITY DEFINER AS $BODY$
+BEGIN
+    NEW."domain_id" = 'smt' || "sp_short_id"("sp_obfuscate_id"(NEW."id"));
+    RETURN NEW;
+END$BODY$;
+
+-- === Attach trigger to automatically generate `domain_id` on INSERT ===
+CREATE TRIGGER "tr_domain_id"
+    BEFORE INSERT ON "settlement"
+    FOR EACH ROW
+    EXECUTE FUNCTION "tr__settlement__compute_domain_id"();
 
 -- CreateTable
 CREATE TABLE "commission_rule" (
@@ -100,12 +144,12 @@ CREATE TABLE "commission_rule" (
 );
 
 -- CreateTable
-CREATE TABLE "limit" (
+CREATE TABLE "limit_rule" (
     "id" SERIAL NOT NULL,
     "body" JSONB NOT NULL,
     "utc_created_at" TIMESTAMP(6) NOT NULL DEFAULT timezone('utc'::text, now()),
 
-    CONSTRAINT "pk__limit" PRIMARY KEY ("id")
+    CONSTRAINT "pk__limit_rule" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -148,7 +192,7 @@ CREATE TABLE "order" (
 CREATE FUNCTION "tr__order__compute_domain_id"()
     RETURNS trigger  LANGUAGE plpgsql SECURITY DEFINER AS $BODY$
 BEGIN
-    NEW."domain_id" = 'ord' || "sp_domain_id"("sp_obfuscate_id"(NEW."id"));
+    NEW."domain_id" = 'ord' || "sp_short_id"("sp_obfuscate_id"(NEW."id"));
     RETURN NEW;
 END$BODY$;
 
@@ -186,6 +230,9 @@ CREATE UNIQUE INDEX "uq__merchant__domain_id" ON "merchant"("domain_id");
 CREATE UNIQUE INDEX "uq__order__domain_id" ON "order"("domain_id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "uq__settlement__domain_id" ON "settlement"("domain_id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "uq__transaction__id_destination" ON "transaction"("id", "destination_asset_id");
 
 -- CreateIndex
@@ -219,7 +266,7 @@ ALTER TABLE "instrument_commission" ADD CONSTRAINT "fk__instrument_commission__c
 ALTER TABLE "instrument_limit" ADD CONSTRAINT "fk__instrument_limit__instrument" FOREIGN KEY ("instrument_id") REFERENCES "instrument"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "instrument_limit" ADD CONSTRAINT "fk__instrument_limit__limit_rule" FOREIGN KEY ("limit_rule_id") REFERENCES "limit"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "instrument_limit" ADD CONSTRAINT "fk__instrument_limit__limit_rule" FOREIGN KEY ("limit_rule_id") REFERENCES "limit_rule"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "order" ADD CONSTRAINT "fk__order__merchant" FOREIGN KEY ("merchant_id") REFERENCES "merchant"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -6,9 +6,7 @@ generator client {
 
 datasource db {
   provider          = "postgresql"
-  extensions        = [uuidOssp(map: "uuid-ossp"), pgcrypto]
-  url               = env("DATABASE_URL")
-  shadowDatabaseUrl = env("LOCAL_SUPERUSER_POSTGRES_URL")
+  extensions        = [pgcrypto, uuid_ossp(map: "uuid-ossp")]
 }
 
 //

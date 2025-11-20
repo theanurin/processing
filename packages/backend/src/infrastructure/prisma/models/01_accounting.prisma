@@ -1,6 +1,6 @@
 model Account {
   id           BigInt   @default(autoincrement())
-  domainId     String   @map("domain_id") @db.Char(14)
+  domainId     String   @default(dbgenerated()) @map("domain_id") @db.Char(14)
   name         String   @db.VarChar(1024)
   description  String?  @db.VarChar(4096)
   income       Decimal  @default(0) @db.Decimal(28, 18)
@@ -21,7 +21,7 @@ model Account {
 
 model Transaction {
   id                 BigInt   @default(autoincrement())
-  domainId           String   @map("domain_id") @db.Char(14)
+  domainId           String   @default(dbgenerated()) @map("domain_id") @db.Char(14)
   name               String   @db.VarChar(256)
   sourceAssetId      BigInt   @map("source_asset_id")
   amount             Decimal  @db.Decimal(28, 18)

@@ -1,0 +1,9 @@
+.dist/
+
+src/**/*.d.ts
+src/**/*.js
+src/**/*.js.map
+src.generated/
+
+tsconfig.snapshot.tsbuildinfo
+tsconfig.release.tsbuildinfo

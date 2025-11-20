@@ -1,0 +1,10 @@
+{
+    "recommendations": [
+        "prisma.prisma",
+        "ms-ossdata.vscode-pgsql",
+        "streetsidesoftware.code-spell-checker",
+        "streetsidesoftware.code-spell-checker-ukrainian",
+        "esbenp.prettier-vscode",
+        "ms-azuretools.vscode-docker"
+    ]
+}
